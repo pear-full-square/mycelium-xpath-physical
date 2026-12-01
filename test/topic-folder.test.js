@@ -35,3 +35,16 @@ test('topic-folder: ascending; bounds on the offset; one by its offset; a path i
   t.alike(await reading('service-state/*', { fixed: 1795400000003 }).all(), ['/service-state/*[@offset=1795400000003]', '/service-state/*[@offset=1795400000002]', '/service-state/*[@offset=1795400000001]'], 'fixed: nothing after it')
   t.absent((await reading('service-state/*').all()).some(a => a.includes('README')), 'a file that is no record: left out')
 })
+
+test('topic-folder: a file that is no record among the records, by name: counted where a slice is read to, never ending a reading early; never answered', async (t) => {
+  const among = () => ({ 'service-state': { ...root()['service-state'], '1795400000004x.json': { note: 'no record' } } })
+  const read = async (q, opts = {}) => {
+    const set = nodeset({ query: q, mode: 'logical', ascending: opts.ascending ?? false }, TOPIC, OFFSETS.at(-1))
+    const r = reader(set, { next, took, run: text => query(tree, among(), text) })
+    return (await r.all()).map(n => addressOf(set, n.path))
+  }
+  t.alike(await read('service-state/*'), OFFSETS.slice().reverse().map(o => `/service-state/*[@offset=${o}]`), 'every record, the latest first, read on past it')
+  t.alike(await read('service-state/*', { ascending: true }), OFFSETS.map(o => `/service-state/*[@offset=${o}]`), 'ascending the same')
+  t.alike(await read("service-state/*[value/state='s0']"), ['/service-state/*[@offset=1795400000001]'], 'by its data: past it too')
+  t.alike(await read('service-state/*[@offset=1795400000004][@offset<1795400000002]'), [], 'one by its offset outside a bound: none')
+})

@@ -13,22 +13,19 @@ const quoted = text => `'${text}'`
 const last = path => path.slice(path.lastIndexOf('/') + 1)
 const all = set => { const { topic } = meta(set); return topic ? `${topic}/*` : '*' }
 const asc = set => set.logical.ascending === true
+// the name in the topic's folder a path is at (a record's file, or what a path into it starts from)
+const nameAt = (set, path) => { const { topic } = meta(set); return path.replace(/^\//, '').split('/')[topic ? topic.split('/').length : 0] }
 const isRecord = (set, name) => new RegExp(`^\\d{${DIGITS}}\\.${meta(set).extension}$`).test(name)
-
-// its fixing query: the topic's records, the latest (the caller takes the
-// last offset among what it gives)
-export const fixing = set => all(set)
-export const fixedOf = (set, found) => {
-  const offsets = found.map(f => last(f.path)).filter(n => isRecord(set, n)).map(n => Number(n.slice(0, DIGITS)))
-  return offsets.length ? Math.max(...offsets) : null
-}
 
 export function next (set) {
   if (set.fixed === null || set.fixed === undefined || set.reached === 'end') return null
   const { batch, extension } = meta(set)
   const p = plan(set)
   const file = offset => quoted(`${nameOf(offset)}.${extension}`)
-  if (p.exact !== null) return p.exact > set.fixed ? null : `${all(set)}[name()=${file(p.exact)}]${p.asked}`
+  if (p.exact !== null) {
+    const out = p.exact > set.fixed || (p.upper !== null && p.exact > p.upper) || (p.lower !== null && p.exact < p.lower)
+    return out ? null : `${all(set)}[name()=${file(p.exact)}]${p.asked}`
+  }
   const s = set.reached
   if (s && s.phase === 'asked') return `${all(set)}[name()>=${quoted(s.low)}][name()<=${quoted(s.high)}]${p.asked}`
   const top = p.upper === null ? set.fixed : Math.min(set.fixed, p.upper)
@@ -47,16 +44,24 @@ export function took (set, text, result) {
   if (p.exact !== null) return { nodes: result.found, stopped: result.stopped, reached: 'end', done: true, full: true }
   const s = set.reached
   if (s && s.phase === 'asked') {
-    const nodes = asc(set) ? [...result.found] : [...result.found].reverse()
+    const records = result.found.filter(f => isRecord(set, nameAt(set, f.path)))
+    const nodes = asc(set) ? records : [...records].reverse()
     const reached = s.count < batch ? 'end' : { phase: 'records', bound: s.next }
     return { nodes, stopped: result.stopped, reached, done: reached === 'end', full: true }
   }
+  // the slice as fetched says where it reached and whether it is the last
+  // (a file whose name is no offset counts there, so none ends a reading
+  // early); only its records are answered
+  const fetched = result.found.map(f => last(f.path))
+  if (!fetched.length) return { nodes: [], stopped: [], reached: 'end', done: true, full: false }
   const found = result.found.filter(f => isRecord(set, last(f.path)))
   const names = found.map(f => last(f.path))
-  if (!names.length) return { nodes: [], stopped: [], reached: 'end', done: true, full: false }
-  const bound = asc(set) ? names.at(-1) : names[0]
-  if (p.asked) return { nodes: [], stopped: [], reached: { phase: 'asked', low: names[0], high: names.at(-1), count: names.length, next: bound }, done: false, full: false }
-  const reached = names.length < batch ? 'end' : { phase: 'records', bound }
+  const bound = asc(set) ? fetched.at(-1) : fetched[0]
+  const reached = fetched.length < batch ? 'end' : { phase: 'records', bound }
+  if (p.asked) {
+    if (!names.length) return { nodes: [], stopped: [], reached, done: reached === 'end', full: false }
+    return { nodes: [], stopped: [], reached: { phase: 'asked', low: names[0], high: names.at(-1), count: fetched.length, next: bound }, done: false, full: false }
+  }
   return { nodes: asc(set) ? found : [...found].reverse(), stopped: result.stopped, reached, done: reached === 'end', full: true }
 }
 

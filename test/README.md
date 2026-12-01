@@ -24,3 +24,4 @@ The tests of mycelium-xpath-physical, a section per file, each test by its name.
 
 - topic-folder: a structure type; its records from the latest back, a batch by name and position in its one folder
 - topic-folder: ascending; bounds on the offset; one by its offset; a path into each; a file that is no record left out
+- topic-folder: a file that is no record among the records, by name: counted where a slice is read to, never ending a reading early; never answered
