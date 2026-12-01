@@ -19,3 +19,8 @@ The tests of mycelium-xpath-physical, a section per file, each test by its name.
 - offset-files: an offset is an index: one record by a scan of its folder; bounds say where the reading starts and stops
 - offset-files: what is no topic's records, and a position in its query, said
 - offset-files: ascending: the same topic from its earliest on, or from a lower bound; up to the fixed offset, no record opened
+
+## `topic-folder.test.js`
+
+- topic-folder: a structure type; its records from the latest back, a batch by name and position in its one folder
+- topic-folder: ascending; bounds on the offset; one by its offset; a path into each; a file that is no record left out

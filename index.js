@@ -13,8 +13,9 @@
 // Pure functions of the node set's data: a run reproduces them.
 import * as tree from './internal/tree/index.js'
 import * as offsetFiles from './internal/offset-files/index.js'
+import * as topicFolder from './internal/topic-folder/index.js'
 
-export const TYPES = { tree, 'offset-files': offsetFiles }
+export const TYPES = { tree, 'offset-files': offsetFiles, 'topic-folder': topicFolder }
 export const isType = name => Object.hasOwn(TYPES, name)
 const of = set => {
   const type = set?.physical?.type
