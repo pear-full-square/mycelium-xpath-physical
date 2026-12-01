@@ -6,3 +6,4 @@ The structure types, each the generator of physical XPath for one way of storing
 
 - [tree](tree/)
 - [offset-files](offset-files/)
+- [topic-folder](topic-folder/)

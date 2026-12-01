@@ -22,6 +22,7 @@ One implementation a way of storing, dispatched on the node set's
 | type | what it is |
 |---|---|
 | `tree` | a plain tree, read as it is: its physical XPath is the logical one, its answer one batch |
+| `topic-folder` | a flat topic: a record a file named by its offset, in its folder itself (a topic by its variant, its folder declaring no storage): batches of 50 from the latest back, by name and position in the one folder; a file whose name is no offset left out |
 | `offset-files` | a topic stored a record a file named by its offset, in folders by its digits (a streaming layer): batches of 50 from the latest back, each physical query inside one folder, by name and position |
 
 To come: an AVRO container, a Hypercore topic.
