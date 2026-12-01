@@ -67,7 +67,7 @@ test('XPathRequest: a request says what was asked and its translation; read, it 
     run: text => { ran.push(text); return query(stored, { done }, text) }
   })
   t.alike([result.metadata(), ran], [{ logical: { query: 'done/*', mode: 'logical', layer: 'request' }, physical: { type: 'offset-files', topic: 'done', levels: [5, 6], batch: 2 }, fixed: offsets.at(-1), reached: null, done: false, last: null }, []], 'made: its metadata, the logical query and its storage; nothing loaded, nothing run')
-  t.absent('more' in result || 'nodeset' in result, 'how it gets more is its own: nothing of it to call')
+  t.absent('more' in result || 'nodeset' in result || 'run' in result, 'how it gets more is its own: nothing of it to call, no physical query run past its history')
   const first = await result.iterateNext()
   t.alike([first.path, first.stored], ['/done/*[@offset=1795400000002]', '/done/17954/179540/1795400000002.json'], 'the next node: at its logical address; where it is stored beside it')
   t.is(ran.length, 1, 'one slice fetched for it')
