@@ -104,10 +104,10 @@ test('offset-files: an offset is an index: one record by a scan of its folder; b
   t.alike(await reading('done/*[@offset>1795500000000]').read.all(), [], 'after the latest: none')
 })
 
-test('offset-files: what is no topic\'s records, and a position in its query, said', (t) => {
+test('offset-files: what is no topic\'s records selects nothing; a position in its query, said', (t) => {
   const set = q => nodeset({ query: q, mode: 'logical' }, TOPIC, 1)
-  t.exception(() => next(set('pending/*')), /not a topic's records: pending\/\* \(done\/\*, its filters, a path into a record\)/)
-  t.exception(() => next(set('done')), /not a topic's records/)
+  t.is(next(set('pending/*')), null, 'a name beside the records: nothing selected, no physical query')
+  t.is(next(set('done')), null, 'the topic\'s own position: nothing selected')
   for (const q of ['done/*[2]', 'done/*[last()]', 'done/*[position()<=10]', 'done/*[position()>last()-100]', "done/*[value/a='x'][last()]", 'done/*[@offset<5][last()]']) t.exception(() => next(set(q)), /a position is no part of a topic's query: .* who reads the result takes as many as it wants/, q)
   t.execution(() => next(set("done/*[value/note='the last() one']")), 'a text that says last() is no position')
 })
