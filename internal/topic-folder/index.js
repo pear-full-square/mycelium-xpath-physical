@@ -21,6 +21,8 @@ export function next (set) {
   if (set.fixed === null || set.fixed === undefined || set.reached === 'end') return null
   const { batch, extension } = meta(set)
   const p = plan(set)
+  // (a query naming no record: nothing selected)
+  if (p.none) return null
   const file = offset => quoted(`${nameOf(offset)}.${extension}`)
   if (p.exact !== null) {
     const out = p.exact > set.fixed || (p.upper !== null && p.exact > p.upper) || (p.lower !== null && p.exact < p.lower)

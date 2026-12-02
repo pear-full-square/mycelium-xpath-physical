@@ -61,7 +61,8 @@ when the query was made; `null`: nothing in it.
     there, nothing before that folder touched;
   The rest is asked of each record read: filters on its data, a path
   into it. A logical query that is not `<topic>/*` with filters and a
-  path is refused. So is a position (`[last()]`, `[position()<=10]`): a
+  path names none of its records: it selects nothing (`plan` says
+  `none`; `next` gives no physical query). A position is refused (`[last()]`, `[position()<=10]`): a
   query says where, never how many; who reads the result takes as many
   as it wants.
 

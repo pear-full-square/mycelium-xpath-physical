@@ -41,11 +41,13 @@ const positional = filter => /^\d+$/.test(filter) || /\b(position|last)\s*\(/.te
 //   asked of each record read (filters on its data, a path into it): the rest
 // A query says where, never how many: a position among a topic's records
 // is refused, said: who reads the result takes as many as it wants.
+// A query that names none of the topic's records (the topic's own
+// position, a name beside them) selects nothing: none.
 export function plan (set) {
   const { topic } = meta(set)
   const all = topic ? `${topic}/*` : '*'
   const query = set.logical.query
-  if (query !== all && !(query.startsWith(all) && '[/'.includes(query[all.length]))) throw new Error(`not a topic's records: ${query} (${all}, its filters, a path into a record)`)
+  if (query !== all && !(query.startsWith(all) && '[/'.includes(query[all.length]))) return { none: true, exact: null, upper: null, lower: null, asked: '' }
   const { filters: list, after } = filters(query.slice(all.length))
   const p = { exact: null, upper: null, lower: null, asked: '' }
   let i = 0
@@ -88,6 +90,8 @@ export function next (set) {
   if (set.fixed === null || set.fixed === undefined || set.reached === 'end') return null
   const { extension } = meta(set)
   const p = plan(set)
+  // (a query naming no record: nothing selected)
+  if (p.none) return null
   const file = name => quoted(`${name}.${extension}`)
   // one record, by its offset: its folder said by its digits, scanned for it
   if (p.exact !== null) {
